@@ -309,6 +309,6 @@ If you use **NeuroBrain** in your work, please cite it using the metadata in [CI
 @software{chikile_neurobrain_llm,
   author  = {Chikile, Naveen},
   title   = {NeuroBrain: Scalable O(N) Linear Hybrid Language Model Architecture},
-  url     = {[https://github.com/MrNaveen/neurobrain-llm](https://github.com/MrNaveen/neurobrain-llm)},
+  url     = {https://github.com/MrNaveen/neurobrain-llm},
   license = {Apache-2.0}
 }
