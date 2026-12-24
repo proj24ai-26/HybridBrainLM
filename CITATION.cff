@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use NeuroBrain or neurobrain-llm in your research or software, please cite it using the metadata below."
+title: "NeuroBrain: Scalable O(N) Linear Hybrid Language Model Architecture"
+type: software
+authors:
+  - family-names: Chikile
+    given-names: Naveen
+repository-code: "https://github.com/MrNaveen/neurobrain-llm"
+url: "https://pypi.org/project/neurobrain-llm/"
+abstract: >
+  PyTorch package and architecture for NeuroBrain (neurobrain-llm), a causal
+  language model combining sliding-window local attention, chunked low-rank
+  Hebbian fast-weight memory, RoPE, RMSNorm, and SwiGLU MLPs with SentencePiece
+  tokenization and config-driven pretraining and SFT workflows.
+keywords:
+  - neurobrain
+  - neurobrain-llm
+  - linear attention
+  - hebbian memory
+  - large language models
+  - pytorch
+license: Apache-2.0
