@@ -77,6 +77,25 @@ pip install neurobrain-llm
 
 ---
 
+## Tokenizer & Dataset Preparation (`Tokenizers/`)
+
+Before pretraining from scratch, raw text corpora are converted into a custom vocabulary and a memory-mapped binary token dataset using the scripts in `Tokenizers/`:
+
+1. **Train the SentencePiece Tokenizer (`Tokenizers/Tokenize_model.py`):**
+   * Trains a custom SentencePiece tokenizer model (`.model` and `.vocab`) on your raw text corpus with your chosen `vocab_size` (e.g., `16,384`).
+   * Produces the `.model` file referenced by `tokenizer_model_filename` during pretraining, SFT, and inference.
+
+2. **Encode Text into Binary Token IDs (`Tokenizers/tokenizing.py` / `tokenizing2.py`):**
+   * Uses the trained SentencePiece `.model` to encode raw text datasets into contiguous arrays of token IDs (`uint16` or `uint32`) and writes them to a `.bin` file.
+   * This `.bin` file is streamed directly via `np.memmap` during pretraining (`tokens_bin_filename` in `PretrainConfig`), keeping RAM usage minimal even on multi-billion-token datasets.
+
+```bash
+# Step 1: Train the SentencePiece tokenizer (.model)
+python Tokenizers/Tokenize_model.py
+
+# Step 2: Tokenize raw text corpora into a binary token file (.bin)
+python Tokenizers/tokenizing.py
+```
 ## Training
 
 All model dimensions, training schedules, dataset sources, and checkpointing options are driven dynamically through configuration dataclasses (`NeuroBrainConfig`, `PretrainConfig`, `SFTConfig`, and `DatasetSourceConfig`).
