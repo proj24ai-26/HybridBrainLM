@@ -1,4 +1,4 @@
-# NeuroBrain LLM (`neurobrain-llm`)
+# NeuroBrain LLM 
 
 **NeuroBrain** is a scalable, strictly $O(N)$ **linear-complexity causal language model architecture** built in PyTorch. By combining **Sliding-Window Local Attention** with **Chunked Low-Rank Hebbian Fast-Weight Memory**, Rotary Position Embeddings (RoPE), RMSNorm, and SwiGLU MLPs, NeuroBrain achieves linear sequence scaling across arbitrary context lengths while supporting full pretraining, Supervised Fine-Tuning (SFT), and inference out of the box.
 
