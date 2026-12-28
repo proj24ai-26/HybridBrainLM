@@ -1,9 +1,9 @@
-from neurobrain import NeuroBrainForCausalLM, NeuroBrainTokenizer
+from hybridbrain import HybridBrainForCausalLM, HybridBrainTokenizer
 
-BASE_MODEL_ID = "MrNaveen/NeuroBrain-70M"  # Or "MrNaveen/NeuroBrain" with weights_filename="latest_v2_stage2.pt"
+BASE_MODEL_ID = "MrNaveen/hybridbrain-70M"  # Or "MrNaveen/hybridbrain" with weights_filename="latest_v2_stage2.pt"
 
-tokenizer = NeuroBrainTokenizer.from_pretrained(BASE_MODEL_ID)
-model = NeuroBrainForCausalLM.from_pretrained(BASE_MODEL_ID)
+tokenizer = HybridBrainTokenizer.from_pretrained(BASE_MODEL_ID)
+model = HybridBrainForCausalLM.from_pretrained(BASE_MODEL_ID)
 
 prompts = [
     "Once upon a time, in a quiet village near the river,",

@@ -1,16 +1,16 @@
-# NeuroBrain LLM 
+# hybridbrain LLM 
 
-**NeuroBrain** is a scalable, strictly $O(N)$ **linear-complexity causal language model architecture** built in PyTorch. By combining **Sliding-Window Local Attention** with **Chunked Low-Rank Hebbian Fast-Weight Memory**, Rotary Position Embeddings (RoPE), RMSNorm, and SwiGLU MLPs, NeuroBrain achieves linear sequence scaling across arbitrary context lengths while supporting full pretraining, Supervised Fine-Tuning (SFT), and inference out of the box.
+**hybridbrain** is a scalable, strictly $O(N)$ **linear-complexity causal language model architecture** built in PyTorch. By combining **Sliding-Window Local Attention** with **Chunked Low-Rank Hebbian Fast-Weight Memory**, Rotary Position Embeddings (RoPE), RMSNorm, and SwiGLU MLPs, hybridbrain achieves linear sequence scaling across arbitrary context lengths while supporting full pretraining, Supervised Fine-Tuning (SFT), and inference out of the box.
 
-- **PyPI Package:** [https://pypi.org/project/neurobrain-llm/](https://pypi.org/project/neurobrain-llm/)
-- **Base Model:** [MrNaveen/NeuroBrain-70M](https://huggingface.co/MrNaveen/NeuroBrain-70M)
-- **Instruct Model:** [MrNaveen/NeuroBrain-Instruct-70M](https://huggingface.co/MrNaveen/NeuroBrain-Instruct-70M)
+- **PyPI Package:** [https://pypi.org/project/hybridbrain-llm/](https://pypi.org/project/hybridbrain-llm/)
+- **Base Model:** [MrNaveen/hybridbrain-70M](https://huggingface.co/MrNaveen/hybridbrain-70M)
+- **Instruct Model:** [MrNaveen/hybridbrain-Instruct-70M](https://huggingface.co/MrNaveen/hybridbrain-Instruct-70M)
 
 ---
 
 ## Architecture Overview
 
-Traditional Transformers suffer from $O(N^2)$ quadratic attention memory and compute bottlenecks as sequence length $N$ grows. NeuroBrain replaces global quadratic self-attention with a dual-pathway hybrid block whose compute and memory scale strictly at $O(N)$:
+Traditional Transformers suffer from $O(N^2)$ quadratic attention memory and compute bottlenecks as sequence length $N$ grows. hybridbrain replaces global quadratic self-attention with a dual-pathway hybrid block whose compute and memory scale strictly at $O(N)$:
 
 1. **Sliding-Window Local Attention ($O(N \cdot W)$):**
    - Each token attends only to a fixed causal window of $W$ preceding tokens (`window_size=128`) equipped with **Rotary Position Embeddings (RoPE)** (`rope_theta=10000.0`).
@@ -35,7 +35,7 @@ Input Token IDs
 Token Embedding (tied with LM Head)
       │
       ▼  ┌────────────────────────────────────────────────────────┐
-┌───►(+)─┤ NeuroBrain Block (× num_layers)                        │
+┌───►(+)─┤ hybridbrain Block (× num_layers)                        │
 │     │  │                                                        │
 │     │  │  h = RMSNorm(x)                                        │
 │     │  │  ├─► Sliding-Window Local Attention + RoPE ──┐         │
@@ -48,13 +48,13 @@ Token Embedding (tied with LM Head)
 Final RMSNorm ──► Linear LM Head ──► Next-Token Logits / Chunked CE Loss
 ```
 
-### Default Configuration (`NeuroBrainConfig`)
+### Default Configuration (`HybridBrainConfig`)
 
 | Parameter | Default | Description |
 | :--- | :--- | :--- |
 | `vocab_size` | `16384` | SentencePiece vocabulary size |
 | `embed_dim` | `640` | Model hidden dimension ($D$) |
-| `num_layers` | `12` | Number of hybrid NeuroBrain blocks ($L$) |
+| `num_layers` | `12` | Number of hybrid hybridbrain blocks ($L$) |
 | `num_heads` | `10` | Number of attention heads (`head_dim = 64`) |
 | `window_size` | `128` | Causal sliding-window attention span ($W$) |
 | `mlp_ratio` | `2.8` | SwiGLU expansion ratio (`hidden_dim = 1792`) |
@@ -70,7 +70,7 @@ Final RMSNorm ──► Linear LM Head ──► Next-Token Logits / Chunked CE 
 ## Installation
 
 ```bash
-pip install neurobrain-llm
+pip install hybridbrain-llm
 ```
 
 *Requires Python 3.9+ with PyTorch (`torch`), `numpy`, `sentencepiece`, `huggingface-hub`, `safetensors`, and `datasets`.*
@@ -98,22 +98,22 @@ python Tokenizers/tokenizing.py
 ```
 ## Training
 
-All model dimensions, training schedules, dataset sources, and checkpointing options are driven dynamically through configuration dataclasses (`NeuroBrainConfig`, `PretrainConfig`, `SFTConfig`, and `DatasetSourceConfig`).
+All model dimensions, training schedules, dataset sources, and checkpointing options are driven dynamically through configuration dataclasses (`HybridBrainConfig`, `PretrainConfig`, `SFTConfig`, and `DatasetSourceConfig`).
 
 ### 1. Pretraining (`train_pretrain`)
 
-`train_pretrain` trains `NeuroBrainForCausalLM` over memory-mapped binary token files (`uint16` or `uint32`), supporting gradient accumulation, `bfloat16` mixed precision, linear/cosine learning-rate schedules, automatic resume, and optional Hugging Face Hub checkpoint uploads:
+`train_pretrain` trains `HybridBrainForCausalLM` over memory-mapped binary token files (`uint16` or `uint32`), supporting gradient accumulation, `bfloat16` mixed precision, linear/cosine learning-rate schedules, automatic resume, and optional Hugging Face Hub checkpoint uploads:
 
 ```python
 import os
-from neurobrain import (
-    NeuroBrainConfig,
+from hybridbrain import (
+    HybridBrainConfig,
     PretrainConfig,
     train_pretrain,
 )
 
 # 1. Define model architecture hyperparameters
-model_cfg = NeuroBrainConfig(
+model_cfg = HybridBrainConfig(
     vocab_size=16_384,       # Must match your SentencePiece tokenizer vocabulary size
     embed_dim=640,           # Hidden dimension size
     num_layers=12,           # Number of stacked hybrid blocks
@@ -164,15 +164,15 @@ train_pretrain(pretrain_cfg)
 
 ```python
 import os
-from neurobrain import (
+from hybridbrain import (
     DatasetSourceConfig,
-    NeuroBrainConfig,
+    HybridBrainConfig,
     SFTConfig,
     train_sft,
 )
 
 # 1. Define model architecture (matches your pretrained base checkpoint)
-model_cfg = NeuroBrainConfig(
+model_cfg = HybridBrainConfig(
     vocab_size=16_384,
     embed_dim=640,
     num_layers=12,
@@ -240,12 +240,12 @@ train_sft(sft_cfg)
 Use `generate_text` for raw text continuation with pretrained base checkpoints:
 
 ```python
-from neurobrain import NeuroBrainForCausalLM, NeuroBrainTokenizer
+from hybridbrain import HybridBrainForCausalLM, HybridBrainTokenizer
 
-BASE_MODEL_ID = "MrNaveen/NeuroBrain-70M"
+BASE_MODEL_ID = "MrNaveen/hybridbrain-70M"
 
-tokenizer = NeuroBrainTokenizer.from_pretrained(BASE_MODEL_ID)
-model = NeuroBrainForCausalLM.from_pretrained(BASE_MODEL_ID)
+tokenizer = HybridBrainTokenizer.from_pretrained(BASE_MODEL_ID)
+model = HybridBrainForCausalLM.from_pretrained(BASE_MODEL_ID)
 
 prompts = [
     "Once upon a time, in a quiet village near the river,",
@@ -274,12 +274,12 @@ for idx, prompt in enumerate(prompts, start=1):
 Use `generate_reply` for instruction-tuned checkpoints. It formats prompts with `<|system|>`, `<|user|>`, and `<|assistant|>` tags and stops automatically on `<|eos|>` or turn boundary markers:
 
 ```python
-from neurobrain import NeuroBrainForCausalLM, NeuroBrainTokenizer
+from hybridbrain import HybridBrainForCausalLM, HybridBrainTokenizer
 
-INSTRUCT_MODEL_ID = "MrNaveen/NeuroBrain-Instruct-70M"
+INSTRUCT_MODEL_ID = "MrNaveen/hybridbrain-Instruct-70M"
 
-tokenizer = NeuroBrainTokenizer.from_pretrained(INSTRUCT_MODEL_ID)
-model = NeuroBrainForCausalLM.from_pretrained(INSTRUCT_MODEL_ID)
+tokenizer = HybridBrainTokenizer.from_pretrained(INSTRUCT_MODEL_ID)
+model = HybridBrainForCausalLM.from_pretrained(INSTRUCT_MODEL_ID)
 
 reply = model.generate_reply(
     tokenizer,
@@ -303,12 +303,12 @@ Apache License 2.0
 
 ## Citation
 
-If you use **NeuroBrain** in your work, please cite it using the metadata in [CITATION.cff](CITATION.cff):
+If you use **hybridbrain** in your work, please cite it using the metadata in [CITATION.cff](CITATION.cff):
 
 ```bibtex
-@software{chikile_neurobrain_llm,
+@software{chikile_hybridbrain_llm,
   author  = {Chikile, Naveen},
-  title   = {NeuroBrain: Scalable O(N) Linear Hybrid Language Model Architecture},
-  url     = {https://github.com/proj24ai-26/NeuroBrain},
+  title   = {hybridbrain: Scalable O(N) Linear Hybrid Language Model Architecture},
+  url     = {https://github.com/proj24ai-26/hybridbrain},
   license = {Apache-2.0}
 }

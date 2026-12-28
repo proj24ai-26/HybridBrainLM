@@ -1,7 +1,7 @@
-from neurobrain import NeuroBrainForCausalLM, NeuroBrainTokenizer
+from hybridbrain import HybridBrainForCausalLM, HybridBrainTokenizer
 
-tokenizer = NeuroBrainTokenizer.from_pretrained("MrNaveen/NeuroBrain-Instruct-70M")
-model = NeuroBrainForCausalLM.from_pretrained("MrNaveen/NeuroBrain-Instruct-70M")
+tokenizer = HybridBrainTokenizer.from_pretrained("MrNaveen/hybridbrain-Instruct-70M")
+model = HybridBrainForCausalLM.from_pretrained("MrNaveen/hybridbrain-Instruct-70M")
 
 print(model.generate_reply(tokenizer, "What is Photosynthesis?",system_message="You are a helpful, concise assistant.",
         max_new_tokens=160,
