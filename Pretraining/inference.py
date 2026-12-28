@@ -1,6 +1,6 @@
 from hybridbrain import HybridBrainForCausalLM, HybridBrainTokenizer
 
-BASE_MODEL_ID = "MrNaveen/hybridbrain-70M"  # Or "MrNaveen/hybridbrain" with weights_filename="latest_v2_stage2.pt"
+BASE_MODEL_ID = "MrNaveen/hybridbrain-70M"
 
 tokenizer = HybridBrainTokenizer.from_pretrained(BASE_MODEL_ID)
 model = HybridBrainForCausalLM.from_pretrained(BASE_MODEL_ID)
