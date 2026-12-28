@@ -2,7 +2,7 @@
 
 **hybridbrain** is a scalable, strictly $O(N)$ **linear-complexity causal language model architecture** built in PyTorch. By combining **Sliding-Window Local Attention** with **Chunked Low-Rank Hebbian Fast-Weight Memory**, Rotary Position Embeddings (RoPE), RMSNorm, and SwiGLU MLPs, hybridbrain achieves linear sequence scaling across arbitrary context lengths while supporting full pretraining, Supervised Fine-Tuning (SFT), and inference out of the box.
 
-- **PyPI Package:** [https://pypi.org/project/hybridbrain-llm/](https://pypi.org/project/hybridbrain/)
+- **PyPI Package:** [https://pypi.org/project/hybridbrain/](https://pypi.org/project/hybridbrain/)
 - **Base Model:** [MrNaveen/hybridbrain-70M](https://huggingface.co/MrNaveen/hybridbrain-70M)
 - **Instruct Model:** [MrNaveen/hybridbrain-Instruct-70M](https://huggingface.co/MrNaveen/hybridbrain-Instruct-70M)
 
