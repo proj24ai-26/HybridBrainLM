@@ -108,54 +108,7 @@ All model dimensions, training schedules, dataset sources, and checkpointing opt
 `train_pretrain` trains `HybridBrainForCausalLM` over memory-mapped binary token files (`uint16` or `uint32`), supporting gradient accumulation, `bfloat16` mixed precision, linear/cosine learning-rate schedules, automatic resume, and optional Hugging Face Hub checkpoint uploads:
 
 ```python
-import os
-from hybridbrain import (
-    HybridBrainConfig,
-    PretrainConfig,
-    train_pretrain,
-)
-
-# 1. Define model architecture hyperparameters
-model_cfg = HybridBrainConfig(
-    vocab_size=16_384,       # Must match your SentencePiece tokenizer vocabulary size
-    embed_dim=640,           # Hidden dimension size
-    num_layers=12,           # Number of stacked hybrid blocks
-    num_heads=10,            # Attention heads (embed_dim must be divisible by num_heads)
-    window_size=128,         # Local causal sliding-window span
-    mlp_ratio=2.8,           # SwiGLU hidden layer expansion multiplier
-    dropout=0.05,            # Dropout rate during training
-    hebbian_rank=192,        # Low-rank dimension for fast-weight associative memory
-    hebbian_decay=0.98,      # Memory decay rate per token step
-    hebbian_alpha=0.1,       # Associative trace scaling factor
-    hebbian_chunk_size=128,  # Chunk size for parallel recurrence
-    tie_embeddings=True,     # Share input embedding and output LM head weights
-    max_seq_len=1024,        # Maximum sequence length
-)
-
-# 2. Configure pretraining dataset, optimization, and checkpointing
-pretrain_cfg = PretrainConfig(
-    hf_token=os.environ.get("HF_TOKEN"),          # Optional HF token for private repos/uploads
-    hf_data_repo_id="your-username/your-dataset", # Hugging Face dataset repo containing tokenized data
-    tokens_bin_filename="train_tokens.bin",       # Memory-mapped binary token file inside the repo
-    hf_tokenizer_repo_id="your-username/your-tok",# Hugging Face repo containing the SentencePiece model
-    tokenizer_model_filename="tokenizer.model",   # Tokenizer filename
-    seq_len=1024,                                 # Training context window length
-    micro_batch_size=16,                          # Per-GPU batch size per forward pass
-    effective_batch_size=128,                     # Total batch size after gradient accumulation
-    num_epochs=1,                                 # Number of passes over the token dataset
-    learning_rate=1.5e-4,                         # Peak learning rate
-    lr_scheduler="linear",                        # LR schedule: "linear" or "cosine"
-    checkpoint_dir="./pretrain_checkpoints",      # Local directory to save checkpoints & logs
-    save_every_n_steps=500,                       # Validation & checkpoint save interval
-    log_every_n_steps=50,                         # Training metrics logging interval
-    hf_upload_repo_id="your-username/your-model", # Destination HF model repo for checkpoints
-    hf_upload_path_in_repo="pretrained.pt",       # Target checkpoint name in the HF repo
-    upload_latest_to_hf=True,                     # Automatically push latest checkpoint to HF
-    model=model_cfg,
-)
-
-# 3. Launch pretraining
-train_pretrain(pretrain_cfg)
+python Pretraining/train.py
 ```
 
 ### 2. Supervised Fine-Tuning (`train_sft`)
@@ -166,72 +119,7 @@ train_pretrain(pretrain_cfg)
 - **Flexible Schema Mapping:** Automatically normalizes multi-turn `messages`/`conversations` lists as well as custom `instruction`/`input`/`output` columns.
 
 ```python
-import os
-from hybridbrain import (
-    DatasetSourceConfig,
-    HybridBrainConfig,
-    SFTConfig,
-    train_sft,
-)
-
-# 1. Define model architecture (matches your pretrained base checkpoint)
-model_cfg = HybridBrainConfig(
-    vocab_size=16_384,
-    embed_dim=640,
-    num_layers=12,
-    num_heads=10,
-    window_size=128,
-    mlp_ratio=2.8,
-    dropout=0.05,            # Light dropout helps prevent overfitting during SFT
-    hebbian_rank=192,
-    hebbian_decay=0.98,
-    hebbian_alpha=0.1,
-    hebbian_chunk_size=128,
-    tie_embeddings=True,
-    max_seq_len=512,
-)
-
-# 2. Configure SFT data sources, system prompt behavior, and hyperparameters
-sft_cfg = SFTConfig(
-    system_prompt=None,  # Optional global system prompt (None = no system prompt injected)
-    datasets=[
-        # Example A: Load a dataset directly from Hugging Face Hub
-        DatasetSourceConfig(
-            source_type="hf",
-            path_or_repo="your-username/your-sft-dataset",
-            split="train",
-        ),
-        # Example B: Load a local JSON or JSONL file (supports messages or instruction/output keys)
-        DatasetSourceConfig(
-            source_type="json",
-            path_or_repo="path/to/your_dataset.jsonl",
-            split="train",
-        ),
-        # Example C: Load a local CSV file with custom column names
-        DatasetSourceConfig(
-            source_type="csv",
-            path_or_repo="path/to/your_dataset.csv",
-            split="train",
-            instruction_columns=("question", "prompt"), # Columns checked for user input
-            output_columns=("answer", "response"),      # Columns checked for assistant target
-        ),
-    ],
-    base_checkpoint_path="path/to/pretrained_checkpoint.pt", # Pretrained base weights to fine-tune
-    hf_token=os.environ.get("HF_TOKEN"),                    # Optional HF token for private assets
-    output_dir="./sft_checkpoints",                         # Local directory for SFT checkpoints
-    seq_len=512,                                            # Maximum SFT sequence length
-    micro_batch_size=16,                                    # Micro-batch size per GPU step
-    effective_batch_size=32,                                # Effective batch size after accumulation
-    num_epochs=3,                                           # Number of SFT epochs
-    learning_rate=8e-5,                                     # Lower LR recommended for fine-tuning
-    lr_scheduler="linear",                                  # LR schedule: "linear" or "cosine"
-    save_every_n_steps=500,                                 # Checkpoint save & eval frequency
-    log_every_n_steps=25,                                   # Training progress log frequency
-    model=model_cfg,
-)
-
-# 3. Launch supervised fine-tuning
-train_sft(sft_cfg)
+python Finetunning/sft_train.py
 ```
 
 ---
