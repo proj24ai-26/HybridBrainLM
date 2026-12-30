@@ -198,13 +198,17 @@ print(reply)
 If you use **HybridBrain** in your work, please cite the Zenodo preprint (and see [CITATION.cff](CITATION.cff) for software metadata):
 
 ```bibtex
-@misc{chikile2026hybridbrain,
+@misc{chikile_2026_25792139,
   author       = {Chikile, Naveen},
-  title        = {HybridBrain: Linear-Time Language Modeling via Hebbian Fast-Weight Memory, Sliding-Window Attention, and SwiGLU},
-  year         = {2026},
+  title        = {HybridBrain: Linear-Time Language Modeling via
+                   Hebbian Fast-Weight Memory, Sliding-Window
+                   Attention, and SwiGLU
+                  },
+  month        = dec,
+  year         = 2026,
   publisher    = {Zenodo},
   version      = {v1.0.0},
   doi          = {10.5281/zenodo.25792139},
-  url          = {https://doi.org/10.5281/zenodo.25792139}
+  url          = {https://doi.org/10.5281/zenodo.25792139},
 }
 ```
