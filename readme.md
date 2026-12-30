@@ -1,8 +1,10 @@
-# hybridbrain Landguage Model(LM)
+# HybridBrain Language Model (LM)
 
-**hybridbrain** is a scalable, strictly $O(N)$ **linear-complexity causal language model architecture** built in PyTorch. By combining **Sliding-Window Local Attention** with **Chunked Low-Rank Hebbian Fast-Weight Memory**, Rotary Position Embeddings (RoPE), RMSNorm, and SwiGLU MLPs, hybridbrain achieves linear sequence scaling across arbitrary context lengths while supporting full pretraining, Supervised Fine-Tuning (SFT), and inference out of the box.
+**HybridBrain** is a scalable, strictly $\mathcal{O}(N)$ **linear-complexity causal language model architecture** built in PyTorch. By combining **Sliding-Window Local Attention** with **Chunked Low-Rank Hebbian Fast-Weight Memory**, Rotary Position Embeddings (RoPE), RMSNorm, and SwiGLU MLPs, HybridBrain achieves linear sequence scaling across arbitrary context lengths while supporting full pretraining, Supervised Fine-Tuning (SFT), and inference out of the box.
 
+- **Paper (Zenodo v1.0.0):** [https://doi.org/10.5281/zenodo.25792139](https://doi.org/10.5281/zenodo.25792139) (CC BY 4.0)
 - **PyPI Package:** [https://pypi.org/project/hybridbrain/](https://pypi.org/project/hybridbrain/)
+- **GitHub Repository:** [https://github.com/proj24ai-26/HybridBrainLM](https://github.com/proj24ai-26/HybridBrainLM)
 - **Base Model:** [MrNaveen/hybridbrain-70M](https://huggingface.co/MrNaveen/hybridbrain-70M)
 - **Instruct Model:** [MrNaveen/hybridbrain-Instruct-70M](https://huggingface.co/MrNaveen/hybridbrain-Instruct-70M)
 
@@ -10,12 +12,12 @@
 
 ## Architecture Overview
 
-Traditional Transformers suffer from $O(N^2)$ quadratic attention memory and compute bottlenecks as sequence length $N$ grows. hybridbrain replaces global quadratic self-attention with a dual-pathway hybrid block whose compute and memory scale strictly at $O(N)$:
+Traditional Transformers suffer from $\mathcal{O}(N^2)$ quadratic attention memory and compute bottlenecks as sequence length $N$ grows. HybridBrain replaces global quadratic self-attention with a dual-pathway hybrid block whose compute and memory scale strictly at $\mathcal{O}(N)$:
 
-1. **Sliding-Window Local Attention ($O(N \cdot W)$):**
+1. **Sliding-Window Local Attention ($\mathcal{O}(N \cdot W)$):**
    - Each token attends only to a fixed causal window of $W$ preceding tokens (`window_size=128`) equipped with **Rotary Position Embeddings (RoPE)** (`rope_theta=10000.0`).
    - Captures crisp local syntax, exact token lookup, and short-range dependencies with bounded memory.
-2. **Chunked Low-Rank Hebbian Fast-Weight Memory ($O(N \cdot R)$):**
+2. **Chunked Low-Rank Hebbian Fast-Weight Memory ($\mathcal{O}(N \cdot R)$):**
    - Runs in parallel with local attention inside every block to propagate long-range context across the entire sequence without quadratic attention matrices.
    - Projects normalized hidden states into a compact low-rank space ($R = 192$) via learned projections $W_A \in \mathbb{R}^{D \times R}$ and $W_B \in \mathbb{R}^{R \times D}$.
    - Updates an exponentially decaying associative trace ($\gamma = 0.98$, $\alpha = 0.1$) in parallel chunks (`hebbian_chunk_size=128`) with cross-chunk carry state propagation.
@@ -35,7 +37,7 @@ Input Token IDs
 Token Embedding (tied with LM Head)
       │
       ▼  ┌────────────────────────────────────────────────────────┐
-┌───►(+)─┤ hybridbrain Block (× num_layers)                        │
+┌───►(+)─┤ HybridBrain Block (× num_layers)                       │
 │     │  │                                                        │
 │     │  │  h = RMSNorm(x)                                        │
 │     │  │  ├─► Sliding-Window Local Attention + RoPE ──┐         │
@@ -54,7 +56,7 @@ Final RMSNorm ──► Linear LM Head ──► Next-Token Logits / Chunked CE 
 | :--- | :--- | :--- |
 | `vocab_size` | `16384` | SentencePiece vocabulary size |
 | `embed_dim` | `640` | Model hidden dimension ($D$) |
-| `num_layers` | `12` | Number of hybrid hybridbrain blocks ($L$) |
+| `num_layers` | `12` | Number of hybrid HybridBrain blocks ($L$) |
 | `num_heads` | `10` | Number of attention heads (`head_dim = 64`) |
 | `window_size` | `128` | Causal sliding-window attention span ($W$) |
 | `mlp_ratio` | `2.8` | SwiGLU expansion ratio (`hidden_dim = 1792`) |
@@ -70,7 +72,7 @@ Final RMSNorm ──► Linear LM Head ──► Next-Token Logits / Chunked CE 
 ## Installation
 
 ```bash
-pip install hybridbrain-llm
+pip install hybridbrain
 ```
 
 *Requires Python 3.9+ with PyTorch (`torch`), `numpy`, `sentencepiece`, `huggingface-hub`, `safetensors`, and `datasets`.*
@@ -82,12 +84,12 @@ pip install hybridbrain-llm
 Before pretraining from scratch, raw text corpora are converted into a custom vocabulary and a memory-mapped binary token dataset using the scripts in `Tokenizers/`:
 
 1. **Train the SentencePiece Tokenizer (`Tokenizers/Tokenize_model.py`):**
-   * Trains a custom SentencePiece tokenizer model (`.model` and `.vocab`) on your raw text corpus with your chosen `vocab_size` (e.g., `16,384`).
-   * Produces the `.model` file referenced by `tokenizer_model_filename` during pretraining, SFT, and inference.
+   - Trains a custom SentencePiece tokenizer model (`.model` and `.vocab`) on your raw text corpus with your chosen `vocab_size` (e.g., `16,384`).
+   - Produces the `.model` file referenced by `tokenizer_model_filename` during pretraining, SFT, and inference.
 
 2. **Encode Text into Binary Token IDs (`Tokenizers/tokenizing.py` / `tokenizing2.py`):**
-   * Uses the trained SentencePiece `.model` to encode raw text datasets into contiguous arrays of token IDs (`uint16` or `uint32`) and writes them to a `.bin` file.
-   * This `.bin` file is streamed directly via `np.memmap` during pretraining (`tokens_bin_filename` in `PretrainConfig`), keeping RAM usage minimal even on multi-billion-token datasets.
+   - Uses the trained SentencePiece `.model` to encode raw text datasets into contiguous arrays of token IDs (`uint16` or `uint32`) and writes them to a `.bin` file.
+   - This `.bin` file is streamed directly via `np.memmap` during pretraining (`tokens_bin_filename` in `PretrainConfig`), keeping RAM usage minimal even on multi-billion-token datasets.
 
 ```bash
 # Step 1: Train the SentencePiece tokenizer (.model)
@@ -96,6 +98,7 @@ python Tokenizers/Tokenize_model.py
 # Step 2: Tokenize raw text corpora into a binary token file (.bin)
 python Tokenizers/tokenizing.py
 ```
+
 ## Training
 
 All model dimensions, training schedules, dataset sources, and checkpointing options are driven dynamically through configuration dataclasses (`HybridBrainConfig`, `PretrainConfig`, `SFTConfig`, and `DatasetSourceConfig`).
@@ -159,8 +162,8 @@ train_pretrain(pretrain_cfg)
 
 `train_sft` loads a pretrained checkpoint and fine-tunes on any mix of **Hugging Face datasets**, **JSON/JSONL**, and **CSV** files defined in `SFTConfig.datasets`. Loss is computed strictly on assistant response tokens (and EOS), while user/system prompt tokens are masked out (`ignore_index=-100`).
 
-* **Optional `system_prompt`:** Defaults to `None` globally and can be customized per dataset via `system_prompt` and `system_prompt_mode` (`"if_missing"`, `"prepend"`, `"replace"`, or `"none"`).
-* **Flexible Schema Mapping:** Automatically normalizes multi-turn `messages`/`conversations` lists as well as custom `instruction`/`input`/`output` columns.
+- **Optional `system_prompt`:** Defaults to `None` globally and can be customized per dataset via `system_prompt` and `system_prompt_mode` (`"if_missing"`, `"prepend"`, `"replace"`, or `"none"`).
+- **Flexible Schema Mapping:** Automatically normalizes multi-turn `messages`/`conversations` lists as well as custom `instruction`/`input`/`output` columns.
 
 ```python
 import os
@@ -299,16 +302,21 @@ print(reply)
 
 ## License
 
-Apache License 2.0
+- **Code & Package:** Apache License 2.0 (`LICENSE`)
+- **Paper & Figures (Zenodo):** Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 ## Citation
 
-If you use **hybridbrain** in your work, please cite it using the metadata in [CITATION.cff](CITATION.cff):
+If you use **HybridBrain** in your work, please cite the Zenodo preprint (and see [CITATION.cff](CITATION.cff) for software metadata):
 
 ```bibtex
-@software{chikile_hybridbrain_llm,
-  author  = {Chikile, Naveen},
-  title   = {hybridbrain: Scalable O(N) Linear Hybrid Language Model Architecture},
-  url     = {https://github.com/proj24ai-26/hybridbrain},
-  license = {Apache-2.0}
+@misc{chikile2026hybridbrain,
+  author       = {Chikile, Naveen},
+  title        = {HybridBrain: Linear-Time Language Modeling via Hebbian Fast-Weight Memory, Sliding-Window Attention, and SwiGLU},
+  year         = {2026},
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25792139},
+  url          = {https://doi.org/10.5281/zenodo.25792139}
 }
+```
